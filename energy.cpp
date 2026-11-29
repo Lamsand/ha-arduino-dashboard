@@ -52,20 +52,7 @@ void Dashboard::homeEnergy() {
   display.fillRoundRect(energy.x + 1, energy.y + 1, energy.w - 1, energy.h - 1,
                         10, publicBackg);
   // bliksem(energy.x + energy.w / 4, y + energy.h / 2, energy.state);
-  if (energy.currentImport <= -1000) {
-    display.setCursor(energy.x + energy.w / 2 - 36,
-                      energy.y + energy.h / 2 - 24);
-  } else {
-    display.setCursor(energy.x + energy.w / 2, energy.y + energy.h / 2 - 24);
-  }
-  display.setTextColor(publicTEXT);
-  display.setTextSize(6);
-  if (energy.currentImport != 99999) {
-    display.print(energy.currentImport);
-  } else {
-    display.print("N/A");
-  }
-  display.print("W");
+  homeEnergyV();
 }
 void Dashboard::homeEnergyV() {
   display.fillRect(energy.x + energy.w / 2, energy.y + energy.h / 4,

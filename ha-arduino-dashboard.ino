@@ -107,10 +107,6 @@ int heatPumpHour = 0;
 int heatPumpMinute = 0;
 bool heatPumpPM = HIGH;
 #endif
-#ifdef ENABLE_LIGHTS
-#include "lights.h"
-Lights lights;
-#endif
 #ifdef ENABLE_MOWER
 int mowerBattery = 0;
 bool mowerState = LOW;
@@ -207,6 +203,9 @@ int loopCount = 0;
 void setup() {
 #ifdef ENABLE_ENERGY
   dashboard.energy.setCoordinates(energyCo);
+#endif
+#ifdef ENABLE_LIGHTS
+  dashboard.lights.setCoordinates(lightCo);
 #endif
 
   Serial.begin(9600);
@@ -378,19 +377,17 @@ void loop() {
       }
 #endif
 #ifdef ENABLE_LIGHTS
-      else if (touch_y < lightCo[1] + lightCo[3] && touch_y > lightCo[1] &&
-               touch_x < lightCo[0] + lightCo[2] && touch_x > lightCo[0] &&
-               (lightCo[4] != 0 &&
-                lightCo[4] % primePageNr == 0)) { // Lights clicked
+      else if (dashboard.lights.clicked(touch_x, touch_y,
+                                        primePageNr)) { // Lights clicked
         page = "detailLights";
         dashboard.fillScreen(dashboard.publicAllBackg);
-        dashboard.detailLights(lights);
-        dashboard.lightRefresh(lights, 1, lights.lamp1state);
-        dashboard.lightRefresh(lights, 2, lights.lamp2state);
-        dashboard.lightRefresh(lights, 3, lights.lamp3state);
-        dashboard.lightRefresh(lights, 4, lights.lamp4state);
-        dashboard.lightRefresh(lights, 5, lights.lamp5state);
-        dashboard.lightRefresh(lights, 6, lights.lamp6state);
+        dashboard.detailLights();
+        dashboard.lightRefresh(1);
+        dashboard.lightRefresh(2);
+        dashboard.lightRefresh(3);
+        dashboard.lightRefresh(4);
+        dashboard.lightRefresh(5);
+        dashboard.lightRefresh(6);
       }
 #endif
 #ifdef ENABLE_ENERGY
@@ -504,8 +501,8 @@ void loop() {
       }
     }
 #ifdef ENABLE_LIGHTS
-    else if (lights.touchHandler(dashboard, mqttClient, touchDetector, touch_x,
-                                 touch_y, page)) {
+    else if (dashboard.lights.touchHandler(dashboard, mqttClient, touchDetector,
+                                           touch_x, touch_y, page)) {
     }
 #endif
 #ifdef ENABLE_MUSIC
@@ -893,7 +890,7 @@ void loop() {
     newHomeInfo = LOW;
   }
 #ifdef ENABLE_LIGHTS
-  lights.newInfo(dashboard, page, primes, homePage);
+  dashboard.lights.newInfo(dashboard, page, primes, homePage);
 #endif
 #ifdef ENABLE_RELAYS
   if (relay1change || relay2change || relay3change || relay4change ||
@@ -1091,7 +1088,7 @@ void onMqttMessage(int messageSize) {
 #endif // ENABLE_CAR
 
 #ifdef ENABLE_LIGHTS
-  lights.mqtt(topic, message, newHomeInfo);
+  dashboard.lights.mqtt(topic, message, newHomeInfo);
 #endif // ENABLE_LIGHTS
 
 #ifdef ENABLE_ENERGY
@@ -1547,8 +1544,8 @@ void print(int pageNr) {
 #endif
 
 #ifdef ENABLE_LIGHTS
-  if (lightCo[4] != 0 && lightCo[4] % primePageNr == 0) {
-    dashboard.homeEmpty(lightCo[0], lightCo[1], lightCo[2], lightCo[3]);
+  if (dashboard.lights.onHomePage(primePageNr)) {
+    dashboard.homeLights();
   }
 #endif
 #ifdef ENABLE_CAR
@@ -1630,8 +1627,8 @@ void printV(int pageNr) {
 void printImg(int pageNr) {
   int primePageNr = primes[pageNr - 1];
 #ifdef ENABLE_LIGHTS
-  if (lightCo[4] != 0 && lightCo[4] % primePageNr == 0) {
-    dashboard.homeLightsImg(lightCo[0], lightCo[1], lightCo[2], lightCo[3]);
+  if (dashboard.lights.onHomePage(primePageNr)) {
+    dashboard.homeLightsImg();
   }
 #endif
 #ifdef ENABLE_CAR

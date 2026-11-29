@@ -145,11 +145,14 @@ void Dashboard::christmasLightsImg(int xInput, int yInput, bool state) {
   file.close();
 }
 
-void Dashboard::homeLightsImg(int x, int y, int w, int h) {
-  globeLightImg(x + w / 2, y + h / 2, HIGH);
+void Dashboard::homeLights() {
+  homeEmpty(lights.x, lights.y, lights.w, lights.h);
+}
+void Dashboard::homeLightsImg() {
+  globeLightImg(lights.x + lights.w / 2, lights.y + lights.h / 2, HIGH);
 }
 
-void Dashboard::detailLights(const Lights &lights) {
+void Dashboard::detailLights() {
   if (lights.lamp1enabled) {
     // Lamp 1
     display.fillRoundRect(lights.lamp1co[0], lights.lamp1co[1],
@@ -250,23 +253,26 @@ void Dashboard::lightSw() {
   display.fillRoundRect(397, 355, 6, 30, 2, publicTEXT);
 }
 
-void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
+void Dashboard::lightRefresh(int lampnumber) {
   switch (lampnumber) {
   case 1:
     if (lights.lamp1enabled) {
       if (lights.lamp1img == "Christmas lights") {
         christmasLightsImg((lights.lamp1co[0] + lights.lamp1co[2] / 2),
                            (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14),
-                           state);
+                           lights.lamp1state);
       } else if (lights.lamp1img == "Globe lamp") {
         globeLightImg((lights.lamp1co[0] + lights.lamp1co[2] / 2),
-                      (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14), state);
+                      (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14),
+                      lights.lamp1state);
       } else if (lights.lamp1img == "Moonlamp") {
         moonlampImg((lights.lamp1co[0] + lights.lamp1co[2] / 2),
-                    (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14), state);
+                    (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14),
+                    lights.lamp1state);
       } else if (lights.lamp1img == "Philips Hue") {
         PhilipsHueImg((lights.lamp1co[0] + lights.lamp1co[2] / 2),
-                      (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14), state);
+                      (lights.lamp1co[1] + lights.lamp1co[3] / 2 + 14),
+                      lights.lamp1state);
       }
     }
     break;
@@ -275,16 +281,19 @@ void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
       if (lights.lamp2img == "Christmas lights") {
         christmasLightsImg((lights.lamp2co[0] + lights.lamp2co[2] / 2),
                            (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14),
-                           state);
+                           lights.lamp2state);
       } else if (lights.lamp2img == "Globe lamp") {
         globeLightImg((lights.lamp2co[0] + lights.lamp2co[2] / 2),
-                      (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14), state);
+                      (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14),
+                      lights.lamp2state);
       } else if (lights.lamp2img == "Moonlamp") {
         moonlampImg((lights.lamp2co[0] + lights.lamp2co[2] / 2),
-                    (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14), state);
+                    (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14),
+                    lights.lamp2state);
       } else if (lights.lamp2img == "Philips Hue") {
         PhilipsHueImg((lights.lamp2co[0] + lights.lamp2co[2] / 2),
-                      (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14), state);
+                      (lights.lamp2co[1] + lights.lamp2co[3] / 2 + 14),
+                      lights.lamp2state);
       }
     }
     break;
@@ -293,16 +302,19 @@ void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
       if (lights.lamp3img == "Christmas lights") {
         christmasLightsImg((lights.lamp3co[0] + lights.lamp3co[2] / 2),
                            (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14),
-                           state);
+                           lights.lamp3state);
       } else if (lights.lamp3img == "Globe lamp") {
         globeLightImg((lights.lamp3co[0] + lights.lamp3co[2] / 2),
-                      (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14), state);
+                      (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14),
+                      lights.lamp3state);
       } else if (lights.lamp3img == "Moonlamp") {
         moonlampImg((lights.lamp3co[0] + lights.lamp3co[2] / 2),
-                    (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14), state);
+                    (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14),
+                    lights.lamp3state);
       } else if (lights.lamp3img == "Philips Hue") {
         PhilipsHueImg((lights.lamp3co[0] + lights.lamp3co[2] / 2),
-                      (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14), state);
+                      (lights.lamp3co[1] + lights.lamp3co[3] / 2 + 14),
+                      lights.lamp3state);
       }
     }
     break;
@@ -311,16 +323,19 @@ void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
       if (lights.lamp4img == "Christmas lights") {
         christmasLightsImg((lights.lamp4co[0] + lights.lamp4co[2] / 2),
                            (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14),
-                           state);
+                           lights.lamp4state);
       } else if (lights.lamp4img == "Globe lamp") {
         globeLightImg((lights.lamp4co[0] + lights.lamp4co[2] / 2),
-                      (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14), state);
+                      (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14),
+                      lights.lamp4state);
       } else if (lights.lamp4img == "Moonlamp") {
         moonlampImg((lights.lamp4co[0] + lights.lamp4co[2] / 2),
-                    (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14), state);
+                    (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14),
+                    lights.lamp4state);
       } else if (lights.lamp4img == "Philips Hue") {
         PhilipsHueImg((lights.lamp4co[0] + lights.lamp4co[2] / 2),
-                      (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14), state);
+                      (lights.lamp4co[1] + lights.lamp4co[3] / 2 + 14),
+                      lights.lamp4state);
       }
     }
     break;
@@ -329,16 +344,19 @@ void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
       if (lights.lamp5img == "Christmas lights") {
         christmasLightsImg((lights.lamp5co[0] + lights.lamp5co[2] / 2),
                            (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14),
-                           state);
+                           lights.lamp5state);
       } else if (lights.lamp5img == "Globe lamp") {
         globeLightImg((lights.lamp5co[0] + lights.lamp5co[2] / 2),
-                      (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14), state);
+                      (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14),
+                      lights.lamp5state);
       } else if (lights.lamp5img == "Moonlamp") {
         moonlampImg((lights.lamp5co[0] + lights.lamp5co[2] / 2),
-                    (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14), state);
+                    (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14),
+                    lights.lamp5state);
       } else if (lights.lamp5img == "Philips Hue") {
         PhilipsHueImg((lights.lamp5co[0] + lights.lamp5co[2] / 2),
-                      (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14), state);
+                      (lights.lamp5co[1] + lights.lamp5co[3] / 2 + 14),
+                      lights.lamp5state);
       }
     }
     break;
@@ -347,16 +365,19 @@ void Dashboard::lightRefresh(const Lights &lights, int lampnumber, bool state) {
       if (lights.lamp6img == "Christmas lights") {
         christmasLightsImg((lights.lamp6co[0] + lights.lamp6co[2] / 2),
                            (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14),
-                           state);
+                           lights.lamp6state);
       } else if (lights.lamp6img == "Globe lamp") {
         globeLightImg((lights.lamp6co[0] + lights.lamp6co[2] / 2),
-                      (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14), state);
+                      (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14),
+                      lights.lamp6state);
       } else if (lights.lamp6img == "Moonlamp") {
         moonlampImg((lights.lamp6co[0] + lights.lamp6co[2] / 2),
-                    (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14), state);
+                    (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14),
+                    lights.lamp6state);
       } else if (lights.lamp6img == "Philips Hue") {
         PhilipsHueImg((lights.lamp6co[0] + lights.lamp6co[2] / 2),
-                      (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14), state);
+                      (lights.lamp6co[1] + lights.lamp6co[3] / 2 + 14),
+                      lights.lamp6state);
       }
     }
     break;
@@ -729,22 +750,22 @@ void Lights::newInfo(Dashboard &dashboard, const String &page,
       lamp5change) {
     if (page.startsWith("detailLights")) {
       if (lamp1change) {
-        dashboard.lightRefresh(*this, 1, lamp1state);
+        dashboard.lightRefresh(1);
       }
       if (lamp2change) {
-        dashboard.lightRefresh(*this, 2, lamp2state);
+        dashboard.lightRefresh(2);
       }
       if (lamp3change) {
-        dashboard.lightRefresh(*this, 3, lamp3state);
+        dashboard.lightRefresh(3);
       }
       if (lamp4change) {
-        dashboard.lightRefresh(*this, 4, lamp4state);
+        dashboard.lightRefresh(4);
       }
       if (lamp5change) {
-        dashboard.lightRefresh(*this, 5, lamp5state);
+        dashboard.lightRefresh(5);
       }
       if (lamp6change) {
-        dashboard.lightRefresh(*this, 6, lamp6state);
+        dashboard.lightRefresh(6);
       }
       if (page.startsWith("detailLights/") == HIGH) {
         dashboard.lightSw();
@@ -869,7 +890,7 @@ bool Lights::touchHandler(Dashboard &dashboard, MqttClient &mqttClient,
     if (lamp4enabled) {
       if (touch_x > lamp4co[0] && touch_x < lamp4co[0] + lamp4co[2] &&
           touch_y > lamp4co[1] && touch_y < lamp4co[1] + lamp4co[3]) { // Lamp 4
-        if (lamp5OnOff) {
+        if (lamp4OnOff) {
           mqttClient.beginMessage("lights/lamp4");
           mqttClient.print("Switch");
           mqttClient.endMessage();
@@ -886,7 +907,7 @@ bool Lights::touchHandler(Dashboard &dashboard, MqttClient &mqttClient,
           if (lastTouch + 600 < millis()) {
             page = "detailLights/lamp4";
             dashboard.lightSw();
-            dashboard.lightBr(lamp5brightness);
+            dashboard.lightBr(lamp4brightness);
           } else {
             mqttClient.beginMessage("lights/lamp4");
             mqttClient.print("Switch");
@@ -963,13 +984,13 @@ bool Lights::touchHandler(Dashboard &dashboard, MqttClient &mqttClient,
       Serial.println("return");
       page = "detailLights";
       dashboard.fillScreen(dashboard.publicAllBackg);
-      dashboard.detailLights(*this);
-      dashboard.lightRefresh(*this, 1, lamp1state);
-      dashboard.lightRefresh(*this, 2, lamp2state);
-      dashboard.lightRefresh(*this, 3, lamp3state);
-      dashboard.lightRefresh(*this, 4, lamp4state);
-      dashboard.lightRefresh(*this, 5, lamp5state);
-      dashboard.lightRefresh(*this, 6, lamp6state);
+      dashboard.detailLights();
+      dashboard.lightRefresh(1);
+      dashboard.lightRefresh(2);
+      dashboard.lightRefresh(3);
+      dashboard.lightRefresh(4);
+      dashboard.lightRefresh(5);
+      dashboard.lightRefresh(6);
     }
     if (touch_x > 300 && touch_x < 500 && touch_y > 340 &&
         touch_y < 440) { // O/I button clicked
@@ -980,12 +1001,12 @@ bool Lights::touchHandler(Dashboard &dashboard, MqttClient &mqttClient,
   }
   return handled;
 }
-void Lights::setCoordinates(int *energyCo) {
-  x = energyCo[0];
-  y = energyCo[1];
-  w = energyCo[2];
-  h = energyCo[3];
-  prime = energyCo[4];
+void Lights::setCoordinates(int *lightsCo) {
+  x = lightsCo[0];
+  y = lightsCo[1];
+  w = lightsCo[2];
+  h = lightsCo[3];
+  prime = lightsCo[4];
 }
 bool Lights::clicked(int touch_x, int touch_y, int primePageNr) {
   return (touch_x > x && touch_x < x + w && touch_y > y && touch_y < y + h &&
