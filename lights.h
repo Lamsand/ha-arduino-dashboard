@@ -36,7 +36,7 @@ public:
                     Arduino_GigaDisplayTouch &touchDetector, int touch_x,
                     int touch_y, String &page);
   void setCoordinates(int *lightsCo);
-  bool clicked(int touch_x, int touch_ y, int primePageNr);
+  bool clicked(int touch_x, int touch_y, int primePageNr);
   bool onHomePage(int primePageNr);
 };
 

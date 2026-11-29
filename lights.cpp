@@ -1,10 +1,10 @@
 #include "lights.h"
 #include "Arduino.h"
+#include "ArduinoMqttClient.h"
 #include "Arduino_GigaDisplayTouch.h"
 #include "Colors.h"
 #include "Dashboard.h"
 #include "config.h"
-#include <ArduinoMqttClient.h>
 
 extern int lastTouch;
 
@@ -154,7 +154,6 @@ void Dashboard::homeLightsImg() {
 
 void Dashboard::detailLights() {
   if (lights.lampEnabled[0]) {
-    // Lamp 1
     display.fillRoundRect(lights.lampCo[0][0], lights.lampCo[0][1],
                           lights.lampCo[0][2], lights.lampCo[0][3], 10,
                           publicBackg);

@@ -22,6 +22,9 @@ class Lights;
 #ifdef ENABLE_LIGHTS
 #include "lights.h"
 #endif
+#ifdef ENABLE_RELAYS
+#include "relays.h"
+#endif
 
 class Dashboard {
 private:
@@ -107,8 +110,7 @@ public:
   void mdi_returnHome(int xInput, int yInput, bool inverted);
   // ** relays **
   void automationImg(int xInput, int yInput, bool state);
-  void switchImg(int xInput, int yInput, bool state);
-  void relayRefresh(int relaynumber, bool state);
+  void sliderImg(int xInput, int yInput, bool state);
   ////// HOME ///////////////
   void homeCar(int x, int y, int w, int h, int battery, float chargingCapacity,
                int target);
@@ -127,7 +129,6 @@ public:
   void homeVentiImg(int x, int y, int w, int h);
   void homeHeatPumpImg(int x, int y, int w, int h, bool state);
   void homeMowerImg(int x, int y, int w, int h);
-  void homeRelaysImg(int x, int y, int w, int h);
   ////// DETAILS /////////////
   // ** settings **
   void settings(bool theme, const String &time);
@@ -197,7 +198,12 @@ public:
   void mower(int battery, bool mowing);
 #endif
 #ifdef ENABLE_RELAYS
+  Relays relays;
   void detailRelays();
+  void relayRefresh(int relaynumber);
+
+  void homeRelays();
+  void homeRelaysImg();
 #endif
 };
 
