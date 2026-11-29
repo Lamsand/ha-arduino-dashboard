@@ -504,8 +504,8 @@ void loop() {
       }
     }
 #ifdef ENABLE_LIGHTS
-    else if (dashboard.lights.touchHandler(dashboard, mqttClient, touchDetector,
-                                           touch_x, touch_y, page)) {
+    else if (lights.touchHandler(dashboard, mqttClient, touchDetector, touch_x,
+                                 touch_y, page)) {
     }
 #endif
 #ifdef ENABLE_MUSIC
@@ -893,7 +893,7 @@ void loop() {
     newHomeInfo = LOW;
   }
 #ifdef ENABLE_LIGHTS
-  dashboard.lights.newInfo(dashboard, page, primes, homePage);
+  lights.newInfo(dashboard, page, primes, homePage);
 #endif
 #ifdef ENABLE_RELAYS
   if (relay1change || relay2change || relay3change || relay4change ||
@@ -1091,7 +1091,7 @@ void onMqttMessage(int messageSize) {
 #endif // ENABLE_CAR
 
 #ifdef ENABLE_LIGHTS
-  dashboard.lights.mqtt(topic, message, newHomeInfo);
+  lights.mqtt(topic, message, newHomeInfo);
 #endif // ENABLE_LIGHTS
 
 #ifdef ENABLE_ENERGY
