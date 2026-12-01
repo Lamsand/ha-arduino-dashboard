@@ -8,22 +8,19 @@
 
 ////// BASICS //////
 bool Dashboard::begin() {
-  display.begin();
-  display.setRotation(3);
-  display.setTextWrap(false);
+  reInit();
   if (!sd.begin(SdSpiConfig(chipSelect, DEDICATED_SPI, SD_SCK_MHZ(27)))) {
     return false;
   }
   file = sd.open("Energy/blxmRD.bin");
   if (!file) {
-    return false;  // SD init ok but file missing
+    return false; // SD init ok but file missing
   }
   file.close();
-  display.cp437(true);
   return true;
 }
 
-void Dashboard::reInit(){
+void Dashboard::reInit() {
   display.begin();
   display.setRotation(3);
   display.setTextWrap(false);
@@ -32,9 +29,9 @@ void Dashboard::reInit(){
 
 int Dashboard::fillArc(int x, int y, int start_angle, int seg_count, int r,
                        int w, unsigned int colour) {
-  byte seg = 3;  // Segments are 3 degrees wide = 120 segments for 360 degrees
+  byte seg = 3; // Segments are 3 degrees wide = 120 segments for 360 degrees
   byte inc =
-      3;  // Draw segments every 3 degrees, increase to 6 for segmented ring
+      3; // Draw segments every 3 degrees, increase to 6 for segmented ring
   // Calculate first pair of coordinates for segment start
   float sx = cos((start_angle - 90) / 57.2957795);
   float sy = sin((start_angle - 90) / 57.2957795);
@@ -69,7 +66,7 @@ void Dashboard::home() {
   // WiFiIcon(142, 22, 40);
   settingsLogo(768, 22, 24, publicTEXT);
 }
-void Dashboard::printTime(const String& time) {
+void Dashboard::printTime(const String &time) {
   display.setCursor(20, 12);
   display.setTextColor(publicTEXT, publicBackg);
   display.setTextSize(3);
@@ -293,7 +290,7 @@ void Dashboard::WiFiIcon(int x, int y, int size, int color) {
   display.fillCircle(x, y, 2 * size, color);
 }
 ////// IMAGES //////
-void Dashboard::readLarge(FsFile& f, uint8_t* buf, uint32_t len) {
+void Dashboard::readLarge(FsFile &f, uint8_t *buf, uint32_t len) {
   uint32_t pos = 0;
   while (pos < len) {
     uint16_t chunk = (len - pos > 32000) ? 32000 : (len - pos);
@@ -301,7 +298,8 @@ void Dashboard::readLarge(FsFile& f, uint8_t* buf, uint32_t len) {
     pos += chunk;
   }
 }
-void Dashboard::imageSimulator(int xInput, int yInput, int w, int h, int color) {
+void Dashboard::imageSimulator(int xInput, int yInput, int w, int h,
+                               int color) {
   display.fillRect(xInput - w / 2, yInput - h / 2, w, h, color);
 }
 // ************************** ventilation ******************************
@@ -311,7 +309,7 @@ void Dashboard::homeEmpty(int x, int y, int w, int h) {
 }
 // **************************** image draw ***************************
 ////// DETAILS //////
-void Dashboard::settings(bool darkMode, const String& time) {
+void Dashboard::settings(bool darkMode, const String &time) {
   display.fillScreen(publicAllBackg);
   display.fillRoundRect(1, 1, SCREEN_W - 2, SCREEN_H - 2, 10, publicBackg);
   settingsLogo(56, 56, 56, publicTEXT);
