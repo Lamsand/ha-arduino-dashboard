@@ -1,4 +1,5 @@
 arduino_secrets.h
+build-giga/
 build/
 *.o
 *.elf
