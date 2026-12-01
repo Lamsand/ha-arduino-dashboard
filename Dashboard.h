@@ -16,6 +16,16 @@
 class Lights;
 #endif
 
+#ifdef ENABLE_ENERGY
+#include "energy.h"
+#endif
+#ifdef ENABLE_LIGHTS
+#include "lights.h"
+#endif
+#ifdef ENABLE_RELAYS
+#include "relays.h"
+#endif
+
 class Dashboard {
 private:
   GigaDisplay_GFX display;
@@ -58,7 +68,6 @@ public:
   void globeLightImg(int xInput, int yInput, bool state);
   void PhilipsHueImg(int xInput, int yInput, bool state);
   void christmasLightsImg(int xInput, int yInput, bool state);
-  void lightRefresh(const Lights &lights, int lampnumber, bool state);
   // ** car **
   void carImageMini(int xInput, int yInput);
   void carImageLarge(int xInput, int yInput);
@@ -78,6 +87,7 @@ public:
   void pause(int xInput, int yInput);
   // ** energy **
   void bliksem(int xInput, int yInput, int state);
+  // ** evcc **
   void evccIcon(int xInput, int yInput, int state);
   // ** waste **
   void wasteIcon(int xInput, int yInput, int wasteType);
@@ -100,45 +110,39 @@ public:
   void mdi_returnHome(int xInput, int yInput, bool inverted);
   // ** relays **
   void automationImg(int xInput, int yInput, bool state);
-  void switchImg(int xInput, int yInput, bool state);
-  void relayRefresh(int relaynumber, bool state);
+  void sliderImg(int xInput, int yInput, bool state);
   ////// HOME ///////////////
-  void homeEnergy(int x, int y, int w, int h, int state, int value);
   void homeCar(int x, int y, int w, int h, int battery, float chargingCapacity,
                int target);
   void homeEmpty(int x, int y, int w, int h);
   void homeHeatPump(int x, int y, int w, int h, int DHWtemp);
   void homePrices(int x, int y, int w, int h, float currentPrice);
   // ** value refresh **
-  void homeEnergyV(int x, int y, int w, int h, int state, int value);
   void homeCarV(int x, int y, int w, int h, int battery, float chargingCapacity,
                 int target);
   void homeHeatPumpV(int x, int y, int w, int h, int DHWtemp);
   void homePricesV(int x, int y, int w, int h, float currentPrice);
   // ** image draw **
-  void homeEnergyImg(int x, int y, int w, int h, int state);
-  void homeLightsImg(int x, int y, int w, int h);
   void homeCarImg(int x, int y, int w, int h);
   void homeMusicImg(int x, int y, int w, int h);
   void homeWasteImg(int x, int y, int w, int h, int wasteType);
   void homeVentiImg(int x, int y, int w, int h);
   void homeHeatPumpImg(int x, int y, int w, int h, bool state);
   void homeMowerImg(int x, int y, int w, int h);
-  void homeRelaysImg(int x, int y, int w, int h);
   ////// DETAILS /////////////
-  // ** energy **
-  void energy(int *import, int *prod, int *cons, int *longImport, int *longProd,
-              int *longCons, int currentImport, int currentProduction,
-              int currentConsumption, int *TIME, int *LONGTIME, int state,
-              bool longGraph, bool rounded, bool drawImport,
-              bool drawProduction, bool drawConsumption);
-  void energyGraph(int *import, int *prod, int *cons, int *longImport,
-                   int *longProd, int *longCons, int *TIME, int *LONGTIME,
-                   bool longGraph, bool rounded, bool drawImport,
-                   bool drawProduction, bool drawConsumption);
-  void energyV(int currentImport, int currentProduction,
-               int currentConsumption);
-  // ** prices **
+  // ** settings **
+  void settings(bool theme, const String &time);
+#ifdef ENABLE_ENERGY
+  Energy energy;
+  void detailEnergy();
+  void energyGraph();
+  void energyV();
+
+  void homeEnergy();
+  void homeEnergyV();
+  void homeEnergyImg();
+#endif
+#ifdef ENABLE_PRICES
   void prices(float *epex, float *ecopower, float *tomorrowEpex,
               float *tomorrowEcopower, float currentEpex, float currentEcopower,
               bool tomorrowGraph, bool drawEpex, bool drawEcopower,
@@ -150,17 +154,23 @@ public:
   void pricesV(float currentEpex, float currentEcopower, int clickedX);
   void detailPrices(int clickedHour, int clickedMinute, float epex,
                     float ecopower);
-  // ** settings **
-  void settings(bool theme, const String &time);
-  // ** car **
+#endif
+#ifdef ENABLE_CAR
   void detailCar(int battery, float chargingCapacity, int chargingSpeed,
                  int target, int range);
   void evcc(int PV, int grid, int consumption, float toCar, float currentPrice);
-  // ** lights **
-  void detailLights(const Lights &lights);
+#endif
+#ifdef ENABLE_LIGHTS
+  Lights lights;
+  void detailLights();
+  void lightRefresh(int lampnumber);
   void lightBr(int br);
   void lightSw();
-  // ** music **
+
+  void homeLights();
+  void homeLightsImg();
+#endif
+#ifdef ENABLE_MUSIC
   void music(const String &k_kanaal, const String &k_title, bool k_state,
              const String &s_kanaal, const String &s_title, bool s_state);
   void musicV(const String &k_kanaal, const String &k_title,
@@ -171,20 +181,30 @@ public:
   void s_state(bool s_state);
   String trimTitle(const String &title, int maxChars);
   void chooseChannel();
-  // ** ventilation **
+#endif
+#ifdef ENABLE_VENTILATION
   void ventilationV(bool k_state, bool b_state, int k_CO2, int b_VOC, int k_hum,
                     int b_hum, int k_qua, int b_qua, int k_time, int b_time);
   void ventilationImg(bool k_state, bool b_state);
-  // ** heat pump **
+#endif
+#ifdef ENABLE_HEAT_PUMP
   void heatPump(bool compr, int DHWtemp, int XDHW);
   void heatPumpChooseHour(int setH, int setM, bool clicked, bool PM);
   void heatPumpChooseMinute(int setH, int setM, bool clicked);
   void heatPumpTimeAlreadyPassed();
   void heatPumpAlreadyHot();
-  // ** mower **
+#endif
+#ifdef ENABLE_MOWER
   void mower(int battery, bool mowing);
-  // ** relays **
+#endif
+#ifdef ENABLE_RELAYS
+  Relays relays;
   void detailRelays();
+  void relayRefresh(int relaynumber);
+
+  void homeRelays();
+  void homeRelaysImg();
+#endif
 };
 
 #endif

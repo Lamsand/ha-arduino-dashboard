@@ -1,7 +1,12 @@
+#include "relays.h"
 #include "Arduino.h"
+#include "ArduinoMqttClient.h"
+#include "Arduino_GigaDisplayTouch.h"
 #include "Colors.h"
 #include "Dashboard.h"
 #include "config.h"
+
+extern int lastTouch;
 
 #ifdef ENABLE_RELAYS
 /*  relayX = name of relay X
@@ -9,71 +14,6 @@
     -  "Automation"
     -  "Switch"
 */
-const char *relay1 = "Quooker";
-const char *relay1type = "Switch";
-
-const char *relay2 = "Passieve koeling";
-const char *relay2type = "Switch";
-
-const char *relay3 = "Warmtepomp";
-const char *relay3type = "Automation";
-
-const char *relay4 = "Relay 4";
-const char *relay4type = "Switch";
-
-const char *relay5 = "Relay 5";
-const char *relay5type = "Switch";
-
-const char *relay6 = "Relay 6";
-const char *relay6type = "Switch";
-
-#ifdef RELAY6_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W / 3 - 1, SCREEN_H / 2 - 1};
-const int relay2Co[4] = {SCREEN_W / 3 + 1, 1, SCREEN_W / 3 - 1,
-                         SCREEN_H / 2 - 1};
-const int relay3Co[4] = {2 * SCREEN_W / 3, 1, SCREEN_W / 3, SCREEN_H / 2 - 1};
-const int relay4Co[4] = {1, SCREEN_H / 2 + 1, SCREEN_W / 3 - 1,
-                         SCREEN_H / 2 - 2};
-const int relay5Co[4] = {SCREEN_W / 3 + 1, SCREEN_H / 2 + 1, SCREEN_W / 3 - 1,
-                         SCREEN_H / 2 - 2};
-const int relay6Co[4] = {2 * SCREEN_W / 3, SCREEN_H / 2 + 1, SCREEN_W / 3,
-                         SCREEN_H / 2 - 2};
-#else
-#ifdef RELAY5_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W / 3 - 1, SCREEN_H / 2 - 1};
-const int relay2Co[4] = {SCREEN_W / 3 + 1, 1, SCREEN_W / 3 - 1,
-                         SCREEN_H / 2 - 1};
-const int relay3Co[4] = {2 * SCREEN_W / 3, 1, SCREEN_W / 3, SCREEN_H / 2 - 1};
-const int relay4Co[4] = {1, SCREEN_H / 2 + 1, SCREEN_W / 3 - 1,
-                         SCREEN_H / 2 - 2};
-const int relay5Co[4] = {SCREEN_W / 2 + 1, SCREEN_H / 2 + 1, SCREEN_W / 2,
-                         SCREEN_H / 2 - 2};
-#else
-#ifdef RELAY4_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W / 2 - 1, SCREEN_H / 2 - 1};
-const int relay2Co[4] = {SCREEN_W / 2 + 1, 1, SCREEN_W / 2, SCREEN_H / 2 - 1};
-const int relay3Co[4] = {1, SCREEN_H / 2 + 1, SCREEN_W / 2 - 1,
-                         SCREEN_H / 2 - 2};
-const int relay4Co[4] = {SCREEN_W / 2 + 1, SCREEN_H / 2 + 1, SCREEN_W / 2,
-                         SCREEN_H / 2 - 2};
-#else
-#ifdef RELAY3_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W / 2 - 1, SCREEN_H / 2 - 1};
-const int relay2Co[4] = {SCREEN_W / 2 + 1, 1, SCREEN_W / 2, SCREEN_H / 2 - 1};
-const int relay3Co[4] = {1, SCREEN_H / 2 + 1, SCREEN_W, SCREEN_H / 2 - 2};
-#else
-#ifdef RELAY2_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W / 2, SCREEN_H / 2 - 1};
-const int relay2Co[4] = {SCREEN_W / 2 + 1, 1, SCREEN_W / 2, SCREEN_H / 2 - 1};
-#else
-#ifdef RELAY1_ENABLED
-const int relay1Co[4] = {1, 1, SCREEN_W, SCREEN_H};
-#endif
-#endif
-#endif
-#endif
-#endif
-#endif
 
 void Dashboard::automationImg(int xInput, int yInput, bool state) {
   if (state == HIGH) {
@@ -107,7 +47,7 @@ void Dashboard::automationImg(int xInput, int yInput, bool state) {
                         h % q); // Draw one row at a time
   file.close();
 }
-void Dashboard::switchImg(int xInput, int yInput, bool state) {
+void Dashboard::sliderImg(int xInput, int yInput, bool state) {
   if (state == HIGH) {
     if (publicBackg == BLACK) {
       file = sd.open("Relays/switchDH.bin");
@@ -140,135 +80,236 @@ void Dashboard::switchImg(int xInput, int yInput, bool state) {
   file.close();
 }
 
-void Dashboard::homeRelaysImg(int x, int y, int w, int h) {
-  switchImg(x + w / 2, y + h / 2, HIGH);
+void Dashboard::homeRelays() {
+  homeEmpty(relays.x, relays.y, relays.w, relays.h);
+}
+void Dashboard::homeRelaysImg() {
+  sliderImg(relays.x + relays.w / 2, relays.y + relays.h / 2, HIGH);
 }
 
 void Dashboard::detailRelays() {
-#ifdef RELAY1_ENABLED
-  // Relay 1
-  display.fillRoundRect(relay1Co[0], relay1Co[1], relay1Co[2], relay1Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay1Co[0], 19 + relay1Co[1]);
-  display.print(relay1);
-#endif
-#ifdef RELAY2_ENABLED
-  // Relay 2
-  display.fillRoundRect(relay2Co[0], relay2Co[1], relay2Co[2], relay2Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay2Co[0], 19 + relay2Co[1]);
-  display.print(relay2);
-#endif
-#ifdef RELAY3_ENABLED
-  // Relay 3
-  display.fillRoundRect(relay3Co[0], relay3Co[1], relay3Co[2], relay3Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay3Co[0], 19 + relay3Co[1]);
-  display.print(relay3);
-#endif
-#ifdef RELAY4_ENABLED
-  // Relay 4
-  display.fillRoundRect(relay4Co[0], relay4Co[1], relay4Co[2], relay4Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay4Co[0], 19 + relay4Co[1]);
-  display.print(relay4);
-#endif
-#ifdef RELAY5_ENABLED
-  // Relay 5
-  display.fillRoundRect(relay5Co[0], relay5Co[1], relay5Co[2], relay5Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay5Co[0], 19 + relay5Co[1]);
-  display.print(relay5);
-#endif
-#ifdef RELAY6_ENABLED
-  // Relay 6
-  display.fillRoundRect(relay6Co[0], relay6Co[1], relay6Co[2], relay6Co[3], 10,
-                        publicBackg);
-  display.setTextColor(publicTEXT);
-  display.setTextSize(2);
-  display.setCursor(19 + relay6Co[0], 19 + relay6Co[1]);
-  display.print(relay6);
-#endif
+  for (int i = 0; i < 6; i++) {
+    if (relays.relayEnabled[i]) {
+      display.fillRoundRect(relays.relayCo[i][0], relays.relayCo[i][1],
+                            relays.relayCo[i][2], relays.relayCo[i][3], 10,
+                            publicBackg);
+      display.setTextColor(publicTEXT);
+      display.setTextSize(2);
+      display.setCursor(19 + relays.relayCo[i][0], 19 + relays.relayCo[i][1]);
+      display.print(relays.relayName[i]);
+    }
+  }
 }
-void Dashboard::relayRefresh(int relaynumber, bool state) {
-  switch (relaynumber) {
-#ifdef RELAY1_ENABLED
-  case 1:
-    if (relay1type == "Automation") {
-      automationImg((relay1Co[0] + relay1Co[2] / 2),
-                    (relay1Co[1] + relay1Co[3] / 2 + 14), state);
-    } else if (relay1type == "Switch") {
-      switchImg((relay1Co[0] + relay1Co[2] / 2),
-                (relay1Co[1] + relay1Co[3] / 2 + 14), state);
+void Dashboard::relayRefresh(int relaynumber) {
+  if (relays.relayEnabled[relaynumber - 1]) {
+    if (relays.relayImg[relaynumber - 1] == "Slider") {
+      sliderImg((relays.relayCo[relaynumber - 1][0] +
+                 relays.relayCo[relaynumber - 1][2] / 2),
+                (relays.relayCo[relaynumber - 1][1] +
+                 relays.relayCo[relaynumber - 1][3] / 2 + 14),
+                relays.relayState[relaynumber - 1]);
+    } else if (relays.relayImg[relaynumber - 1] == "Automation") {
+      automationImg((relays.relayCo[relaynumber - 1][0] +
+                     relays.relayCo[relaynumber - 1][2] / 2),
+                    (relays.relayCo[relaynumber - 1][1] +
+                     relays.relayCo[relaynumber - 1][3] / 2 + 14),
+                    relays.relayState[relaynumber - 1]);
     }
-    break;
-#endif
-#ifdef RELAY2_ENABLED
-  case 2:
-    if (relay2type == "Automation") {
-      automationImg((relay2Co[0] + relay2Co[2] / 2),
-                    (relay2Co[1] + relay2Co[3] / 2 + 14), state);
-    } else if (relay2type == "Switch") {
-      switchImg((relay2Co[0] + relay2Co[2] / 2),
-                (relay2Co[1] + relay2Co[3] / 2 + 14), state);
-    }
-    break;
-#endif
-#ifdef RELAY3_ENABLED
-  case 3:
-    if (relay3type == "Automation") {
-      automationImg((relay3Co[0] + relay3Co[2] / 2),
-                    (relay3Co[1] + relay3Co[3] / 2 + 14), state);
-    } else if (relay3type == "Switch") {
-      switchImg((relay3Co[0] + relay3Co[2] / 2),
-                (relay3Co[1] + relay3Co[3] / 2 + 14), state);
-    }
-    break;
-#endif
-#ifdef RELAY4_ENABLED
-  case 4:
-    if (relay4type == "Automation") {
-      automationImg((relay4Co[0] + relay4Co[2] / 2),
-                    (relay4Co[1] + relay4Co[3] / 2 + 14), state);
-    } else if (relay4type == "Switch") {
-      switchImg((relay4Co[0] + relay4Co[2] / 2),
-                (relay4Co[1] + relay4Co[3] / 2 + 14), state);
-    }
-    break;
-#endif
-#ifdef RELAY5_ENABLED
-  case 5:
-    if (relay5type == "Automation") {
-      automationImg((relay5Co[0] + relay5Co[2] / 2),
-                    (relay5Co[1] + relay5Co[3] / 2 + 14), state);
-    } else if (relay5type == "Switch") {
-      switchImg((relay5Co[0] + relay5Co[2] / 2),
-                (relay5Co[1] + relay5Co[3] / 2 + 14), state);
-    }
-    break;
-#endif
-#ifdef RELAY6_ENABLED
-  case 6:
-    if (relay6type == "Automation") {
-      automationImg((relay6Co[0] + relay6Co[2] / 2),
-                    (relay6Co[1] + relay6Co[3] / 2 + 14), state);
-    } else if (relay6type == "Switch") {
-      switchImg((relay6Co[0] + relay6Co[2] / 2),
-                (relay6Co[1] + relay6Co[3] / 2 + 14), state);
-    }
-    break;
-#endif
   }
 }
 
+void Relays::reconfigureCoordinates() {
+  if (relayEnabled[5]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W / 3 - 1;
+    relayCo[0][3] = SCREEN_H / 2 - 1;
+    relayCo[1][0] = SCREEN_W / 3 + 1;
+    relayCo[1][1] = 1;
+    relayCo[1][2] = SCREEN_W / 3 - 1;
+    relayCo[1][3] = SCREEN_H / 2 - 1;
+    relayCo[2][0] = 2 * SCREEN_W / 3;
+    relayCo[2][1] = 1;
+    relayCo[2][2] = SCREEN_W / 3;
+    relayCo[2][3] = SCREEN_H / 2 - 1;
+    relayCo[3][0] = 1;
+    relayCo[3][1] = SCREEN_H / 2 + 1;
+    relayCo[3][2] = SCREEN_W / 3 - 1;
+    relayCo[3][3] = SCREEN_H / 2 - 2;
+    relayCo[4][0] = SCREEN_W / 3 + 1;
+    relayCo[4][1] = SCREEN_H / 2 + 1;
+    relayCo[4][2] = SCREEN_W / 3 - 1;
+    relayCo[4][3] = SCREEN_H / 2 - 2;
+    relayCo[5][0] = 2 * SCREEN_W / 3;
+    relayCo[5][1] = SCREEN_H / 2 + 1;
+    relayCo[5][2] = SCREEN_W / 3;
+    relayCo[5][3] = SCREEN_H / 2 - 2;
+  } else if (relayEnabled[4]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W / 3 - 1;
+    relayCo[0][3] = SCREEN_H / 2 - 1;
+    relayCo[1][0] = SCREEN_W / 3 + 1;
+    relayCo[1][1] = 1;
+    relayCo[1][2] = SCREEN_W / 3 - 1;
+    relayCo[1][3] = SCREEN_H / 2 - 1;
+    relayCo[2][0] = 2 * SCREEN_W / 3;
+    relayCo[2][1] = 1;
+    relayCo[2][2] = SCREEN_W / 3;
+    relayCo[2][3] = SCREEN_H / 2 - 1;
+    relayCo[3][0] = 1;
+    relayCo[3][1] = SCREEN_H / 2 + 1;
+    relayCo[3][2] = SCREEN_W / 2 - 1;
+    relayCo[3][3] = SCREEN_H / 2 - 2;
+    relayCo[4][0] = SCREEN_W / 2 + 1;
+    relayCo[4][1] = SCREEN_H / 2 + 1;
+    relayCo[4][2] = SCREEN_W / 2 - 2;
+    relayCo[4][3] = SCREEN_H / 2 - 2;
+  } else if (relayEnabled[3]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W / 2 - 1;
+    relayCo[0][3] = SCREEN_H / 2 - 1;
+    relayCo[1][0] = SCREEN_W / 2 + 1;
+    relayCo[1][1] = 1;
+    relayCo[1][2] = SCREEN_W / 2 - 2;
+    relayCo[1][3] = SCREEN_H / 2 - 1;
+    relayCo[2][0] = 1;
+    relayCo[2][1] = SCREEN_H / 2 + 1;
+    relayCo[2][2] = SCREEN_W / 2 - 1;
+    relayCo[2][3] = SCREEN_H / 2 - 2;
+    relayCo[3][0] = SCREEN_W / 2 + 1;
+    relayCo[3][1] = SCREEN_H / 2 + 1;
+    relayCo[3][2] = SCREEN_W / 2 - 2;
+    relayCo[3][3] = SCREEN_H / 2 - 2;
+  } else if (relayEnabled[2]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W / 2 - 1;
+    relayCo[0][3] = SCREEN_H / 2 - 1;
+    relayCo[1][0] = SCREEN_W / 2 + 1;
+    relayCo[1][1] = 1;
+    relayCo[1][2] = SCREEN_W / 2 - 2;
+    relayCo[1][3] = SCREEN_H / 2 - 1;
+    relayCo[2][0] = 1;
+    relayCo[2][1] = SCREEN_H / 2 + 1;
+    relayCo[2][2] = SCREEN_W - 2;
+    relayCo[2][3] = SCREEN_H / 2 - 2;
+  } else if (relayEnabled[1]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W - 2;
+    relayCo[0][3] = SCREEN_H / 2 - 1;
+    relayCo[1][0] = 1;
+    relayCo[1][1] = SCREEN_H / 2 + 1;
+    relayCo[1][2] = SCREEN_W - 2;
+    relayCo[1][3] = SCREEN_H / 2 - 2;
+  } else if (relayEnabled[0]) {
+    relayCo[0][0] = 1;
+    relayCo[0][1] = 1;
+    relayCo[0][2] = SCREEN_W - 2;
+    relayCo[0][3] = SCREEN_H - 2;
+  }
+}
+void Relays::mqtt(const String &topic, const String &message,
+                  bool &newHomeInfo) {
+  String normalizedMessage = message;
+  String normalizedTopic = topic;
+  if (normalizedTopic.startsWith("relays/")) {
+    if (normalizedMessage != "Switch") {
+      for (int i = 0; i < 6; i++) {
+        if (normalizedTopic.startsWith("relays/relay" + String(i + 1))) {
+          newHomeInfo = true;
+          normalizedTopic.replace("relays/relay" + String(i + 1), "");
+          if (normalizedTopic == "") {
+            if (normalizedMessage == "off") {
+              relayState[i] = 0;
+            } else {
+              relayState[i] = 1;
+            }
+            relayChange[i] = HIGH;
+          }
+          if (normalizedTopic == "/name") {
+            relayName[i] = normalizedMessage;
+          }
+          if (normalizedTopic == "/enabled") {
+            if (normalizedMessage == "on") {
+              relayEnabled[i] = 1;
+            } else {
+              relayEnabled[i] = 0;
+            }
+            reconfigureCoordinates();
+          }
+          if (normalizedTopic == "/image") {
+            relayImg[i] = normalizedMessage;
+            if (normalizedMessage == "Custom") {
+              relayCstmImg[i] = HIGH;
+            } else {
+              relayCstmImg[i] = LOW;
+            }
+          }
+          if (normalizedTopic == "/image/custom") {
+            if (relayCstmImg[i]) {
+              relayImg[i] = normalizedMessage;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+void Relays::newInfo(Dashboard &dashboard, const String &page,
+                     const int *primes, int homePage) {
+  if (relayChange[0] || relayChange[1] || relayChange[2] || relayChange[3] ||
+      relayChange[5] || relayChange[4]) {
+    if (page.startsWith("detailRelays")) {
+      for (int i = 0; i < 6; i++) {
+        if (relayChange[i]) {
+          dashboard.relayRefresh(i + 1);
+        }
+      }
+    }
+    for (int i = 0; i < 6; i++) {
+      relayChange[i] = LOW;
+    }
+  }
+}
+bool Relays::touchHandler(Dashboard &dashboard, MqttClient &mqttClient,
+                          Arduino_GigaDisplayTouch &touchDetector, int touch_x,
+                          int touch_y, String &page) {
+  bool handled = LOW;
+  uint8_t contacts;
+  GDTpoint_t points[5];
+  if (page == "detailRelays") {
+    handled = HIGH;
+    for (int i = 0; i < 6; i++) {
+      if (relayEnabled[i]) {
+        if (touch_x > relayCo[i][0] &&
+            touch_x < relayCo[i][0] + relayCo[i][2] &&
+            touch_y > relayCo[i][1] &&
+            touch_y < relayCo[i][1] + relayCo[i][3]) {
+
+          mqttClient.beginMessage("relays/relay" + String(i + 1));
+          mqttClient.print("Switch");
+          mqttClient.endMessage();
+        }
+      }
+    }
+  }
+  return handled;
+}
+void Relays::setCoordinates(int *relaysCo) {
+  x = relaysCo[0];
+  y = relaysCo[1];
+  w = relaysCo[2];
+  h = relaysCo[3];
+  prime = relaysCo[4];
+}
+bool Relays::clicked(int touch_x, int touch_y, int primePageNr) {
+  return (touch_x > x && touch_x < x + w && touch_y > y && touch_y < y + h &&
+          onHomePage(primePageNr));
+}
+bool Relays::onHomePage(int primePageNr) {
+  return (prime != 0 && prime % primePageNr == 0);
+}
 #endif
